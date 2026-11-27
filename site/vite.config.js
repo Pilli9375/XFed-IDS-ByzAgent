@@ -31,6 +31,9 @@ function showcaseData() {
       const baselines = read('baselines.json');
       const byz = read('byzagent_decisions.json');
       const replay = read('replay_alerts.json');
+      const prereg = read('accuracy_prereg.json');
+      const efficiency = read('efficiency.json');
+      const checks = read('checks.json');
 
       const pb = story.pointers.byzagent;
       const cond = byz.by_seed[pb.seed][pb.condition];
@@ -41,6 +44,9 @@ function showcaseData() {
 
       const out = {
         headline,
+        prereg,
+        efficiency,
+        checks,
         agreement,
         ci,
         story,

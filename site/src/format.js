@@ -5,6 +5,9 @@ const MINUS = '−';
 
 export const f3 = (x) => x.toFixed(3);
 export const f2 = (x) => x.toFixed(2);
+export const f4 = (x) => x.toFixed(4);
+// Signed 4-decimal change, e.g. -0.000698 -> "−0.0007".
+export const delta4 = (x) => (x < 0 ? MINUS : '+') + Math.abs(x).toFixed(4);
 export const pct1 = (x) => (x * 100).toFixed(1);
 
 // Signed percentage points, e.g. -22.7266 -> "−22.7pp".

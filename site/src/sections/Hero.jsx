@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { hero } from '../copy.js';
 import { d, src } from '../data.js';
 import { f3, int } from '../format.js';
-import { prefersReduced, useMedia } from '../motion.js';
+import { prefersReduced } from '../motion.js';
+import { DOCS } from '../sources.js';
 import Rich from '../components/Rich.jsx';
 import Src from '../components/Src.jsx';
-import HeroFilm from '../components/HeroFilm.jsx';
-import FilmDialog from '../components/FilmDialog.jsx';
 
 // Count-up of the flow count once the loader has gone (1.8 s, ease-out cubic).
 function useCount(target, start) {
@@ -30,15 +29,10 @@ function useCount(target, start) {
 export default function Hero({ play, count }) {
   const n = useCount(d.flows, count);
   const done = n === d.flows;
-  // below 740 px the badge wraps under the lede; the loop then sits in the space beside it
-  const compact = useMedia('(max-width: 740px)');
-  const [film, setFilm] = useState(false);
-  const closeFilm = useCallback(() => setFilm(false), []);
   return (
     <section id="top" className={`hero${play ? ' go' : ''}`} aria-labelledby="hero-title">
-      {!compact && <HeroFilm start={count} />}
-
       <p className="hero-kicker mono fu">{hero.kicker}</p>
+      <p className="hero-full fu">{hero.fullTitle}</p>
       <h1 id="hero-title" className="disp">
         <span className="line"><span>{hero.line1}</span></span>
         <span className="line"><span>
@@ -49,7 +43,6 @@ export default function Hero({ play, count }) {
       </h1>
 
       <div className="hero-row">
-        {compact && <HeroFilm start={count} />}
         <p className="hero-lede fu fu1"><Rich parts={hero.lede} /></p>
         <div className="badge fu fu2" aria-hidden="true">
           <svg viewBox="0 0 150 150" width="150" height="150">
@@ -63,12 +56,8 @@ export default function Hero({ play, count }) {
       <div className="hero-ctas fu fu3">
         <a className="cta cta-solid btn" href="#replay">{hero.ctaReplay} <span className="arr" aria-hidden="true">→</span></a>
         <a className="cta cta-line btn" href="#explain">{hero.ctaFindings} <span className="arr" aria-hidden="true">↓</span></a>
-        <button type="button" id="film-btn" className="cta cta-film btn" data-cursor-label="play" aria-haspopup="dialog" onClick={() => setFilm(true)}>
-          <span className="play" aria-hidden="true"><svg viewBox="0 0 10 12" width="10" height="12"><path d="M0 0L10 6L0 12Z" fill="currentColor" /></svg></span>
-          {hero.ctaFilm}
-        </button>
+        <a className="cta cta-line btn" href={DOCS.paper} target="_blank" rel="noopener noreferrer">{hero.ctaPaper} <span className="arr" aria-hidden="true">↗</span></a>
       </div>
-      <FilmDialog open={film} onClose={closeFilm} labelledBy="film-btn" />
 
       <div className="hero-stats fu fu3">
         <div>

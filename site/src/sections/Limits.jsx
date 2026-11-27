@@ -1,28 +1,36 @@
 import { useRef } from 'react';
 import { limits } from '../copy.js';
-import { AFTER_CURTAIN, useCurtain, useInView } from '../motion.js';
+import { d, src } from '../data.js';
+import { useInView } from '../motion.js';
 import SplitHeading, { Wipe } from '../components/SplitHeading.jsx';
+import Src from '../components/Src.jsx';
 
+// N-07: test-set use, negative results and the checks we ran on ourselves.
 export default function Limits() {
   const ref = useRef(null);
-  const secRef = useRef(null);
-  const curtainRef = useRef(null);
-  const seen = useInView(ref, { rootMargin: AFTER_CURTAIN });
-  useCurtain(secRef, curtainRef);
+  const seen = useInView(ref);
+  let n = 0;
   return (
-    <section id="limits" ref={secRef} className="limits-sec" aria-labelledby="limits-title">
-      <div ref={curtainRef} className="curtain curtain-cream" aria-hidden="true" />
-      <div className="limits">
-      <Wipe className="kicker mono" rootMargin={AFTER_CURTAIN}>{limits.kicker}</Wipe>
-      <SplitHeading id="limits-title" className="h2 disp" parts={limits.title} rootMargin={AFTER_CURTAIN} />
-      <ol ref={ref} className="lims" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {limits.items.map((t, i) => (
-          <li key={t} className={`lim rv${seen ? ' in' : ''}`} style={{ transitionDelay: `${i * 0.1}s` }}>
-            <div className="n mono">0{i + 1}</div>
-            <p>{t}</p>
-          </li>
+    <section id="limits" className="limits" aria-labelledby="limits-title">
+      <Wipe className="kicker mono">{limits.kicker}</Wipe>
+      <SplitHeading id="limits-title" className="h2 disp" parts={limits.title} />
+      <div ref={ref}>
+        {limits.groups.map((g, gi) => (
+          <div key={g.h} className="lim-g">
+            <h3 className="lim-h disp">{g.h}</h3>
+            <ol className="lims" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {g.items.map((it, i) => {
+                n += 1;
+                return (
+                  <li key={n} className={`lim rv${seen ? ' in' : ''}`} style={{ transitionDelay: `${(gi * 2 + i) * 0.06}s` }}>
+                    <div className="n mono">{String(n).padStart(2, '0')}</div>
+                    <p>{it.t(d)}{it.s && <> <Src href={src(it.s)} /></>}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         ))}
-      </ol>
       </div>
     </section>
   );

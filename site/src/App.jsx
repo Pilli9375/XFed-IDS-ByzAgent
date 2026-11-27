@@ -9,8 +9,10 @@ import System from './sections/System.jsx';
 import Explain from './sections/Explain.jsx';
 import Trust from './sections/Trust.jsx';
 import Replay from './sections/Replay.jsx';
+import Results from './sections/Results.jsx';
+import Dashboard from './sections/Dashboard.jsx';
 import Limits from './sections/Limits.jsx';
-import Footer from './sections/Footer.jsx';
+import Footer, { Team } from './sections/Footer.jsx';
 import Cursor from './components/Cursor.jsx';
 
 // 'loading' (counter running) -> 'leaving' (panel sliding up, hero plays) -> 'done'
@@ -35,7 +37,10 @@ export default function App() {
         <Explain />
         <Trust />
         <Replay />
+        <Results />
+        <Dashboard />
         <Limits />
+        <Team />
       </main>
       <Footer />
       <Cursor />

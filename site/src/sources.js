@@ -37,4 +37,26 @@ export const SRC = {
   trendRange: ['byz', 'docs/contribution_b_results.md'],
   lockedClaim: ['byz', 'docs/contribution_b_results.md'],
   alerts: ['replay', 'results/explanations/fedavg_a0.5_s42/sentences.json'],
+  xgbF1: ['headline', 'results/aggregated/xgboost_headline.csv'],
+  prereg: ['prereg', 'results/federated_methods/test_once/result.json'],
+  preregDoc: ['prereg', 'docs/preregistration_accuracy.md'],
+  audit: ['prereg', 'docs/test_set_exposure_audit.md'],
+  latency: ['efficiency', 'results/efficiency/inference_speed_summary.json'],
+  bytes: ['efficiency', 'results/efficiency/communication.json'],
+  compression: ['efficiency', 'results/efficiency/update_compression.json'],
+  prescreen: ['efficiency', 'results/efficiency/agent_prescreen_replay.json'],
+  checkNumbers: ['checks', 'paper/number_check.md'],
+  checkNumbersReport: ['checks', 'docs/report/number_check.md'],
+  checkCitations: ['checks', 'paper/citation_check.md'],
+  checkOverlap: ['checks', 'paper/overlap_check.md'],
+  checkOverlapReport: ['checks', 'docs/report/overlap_check.md'],
 };
+
+// Documents the page links to by name (not numbers). Public files only: never private/ or the
+// Word paper (it carries the guide's e-mail). Checked by scripts/check-sources.mjs.
+export const DOCS = {
+  repo: REPO,
+  paper: BLOB + 'paper/main.pdf',
+  report: BLOB + 'docs/report/XFed_Capstone_Report.pdf',
+};
+export const DOC_PATHS = { paper: 'paper/main.pdf', report: 'docs/report/XFed_Capstone_Report.pdf' };
