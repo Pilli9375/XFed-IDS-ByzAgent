@@ -169,7 +169,8 @@ def export_headline(cfg, out_dir):
         "notes": [
             "Agreement medians: median over family_eligible==True rows of agreement_metrics.csv, grouped by alpha.",
             "Centralized/XGBoost/FedAvg macro-F1 are the 7-class headline macro-F1 on the test set (evaluated once), best-by-validation round for FedAvg; mean/std across the 3 seeds.",
-            "Test-set access: the test set was evaluated exactly once. Raw features of 514 already-explained rows were read once for demo display only; no metric derives from them (docs/contribution_a_results.md, Test-set access note).",
+            # Locked wording (PROJECT_INSTRUCTIONS.md, Test-set use); replaced the old "evaluated exactly once" note 2026-11-27.
+            "Headline test metrics come from one evaluation of each run's validation-selected checkpoint. Other documented test-set reads are listed in docs/test_set_exposure_audit.md.",
         ],
     }
     return write_json(out_dir, "headline.json",
