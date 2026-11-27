@@ -6,16 +6,18 @@
 // is a function of `d` (derived data, see src/data.js) so no number is typed here.
 // Org/seed/step identifiers and α labels are labels, not results.
 
-import { f2, f3, pct1, pctWhole, conf4, andList, cap } from './format.js';
+import { f2, f3, f4, pct1, pctWhole, conf4, andList, cap, int, delta4 } from './format.js';
 
 export const nav = {
   brand: 'XFed-IDS-ByzAgent',
   links: [
     ['story', 'Story'],
-    ['system', 'System'],
     ['explain', 'Explanations'],
     ['trust', 'Trust'],
-    ['limits', 'Limits'],
+    ['results', 'Results'],
+    ['dashboard', 'Dashboard'],
+    ['limits', 'Honesty'],
+    ['team', 'Team'],
   ],
   cta: 'Replay',
   label: 'Sections',
@@ -31,6 +33,7 @@ export const sources = 'Sources:';
 
 export const hero = {
   kicker: '● FEDERATED INTRUSION DETECTION · VIT-AP 2026',
+  fullTitle: 'XFed-IDS-ByzAgent: Explainable and Trust-Aware Federated Intrusion Detection',
   line1: 'A federated IDS',
   line2: ['that checks ', { em: 'itself' }, '.'],
   lede: [
@@ -41,9 +44,7 @@ export const hero = {
   badge: 'EVERY NUMBER · LINKS TO · ITS SOURCE · ',
   ctaReplay: 'Watch the replay',
   ctaFindings: 'Read the findings',
-  // film length: public/film/xfed_film_16x9.mp4 runs 70.8 s (film/src/timeline.json, 2124 frames at 30 fps)
-  ctaFilm: 'Watch the 70-second film',
-  filmClose: 'Close',
+  ctaPaper: 'Read the paper (PDF)',
   stats: {
     flows: 'flows after cleaning',
     orgs: 'organizations, no data shared',
@@ -150,7 +151,7 @@ export const explain = {
 export const trust = {
   kicker: 'N—03 · TRUST CHECK',
   title: ['The standard defense caught ', { em: 'zero' }, ' attackers.'],
-  body: "We poisoned three of ten organizations by relabeling attack traffic as Benign, then tested Multi-Krum fairly, even telling it how many attackers there were. It never excluded one. Our agent reads each organization's training behaviour and decides trust, downweight or quarantine every round.",
+  body: "We poisoned three of ten organizations by relabeling attack traffic as Benign. This is a worst-case attacker with full knowledge of who holds which traffic, not a realistic one. Multi-Krum was even told the true number of attackers, an advantage our agent never had. It never excluded one. Our agent reads each organization's training behaviour and decides trust, downweight or quarantine every round.",
   cards: {
     multiKrum: 'Multi-Krum · poisoned orgs excluded',
     krumCost: 'Cost of classical Krum, no attack',
@@ -224,26 +225,95 @@ export const replay = {
   foot: (d) => `Served model ${d.served.tag}, round ${d.served.round}. ${d.nAlerts} real test rows, read once for display only; no metric comes from them. The analyst note is a usability feature, not a research claim. All ${d.nAlerts} stream in stored order.`,
 };
 
+export const results = {
+  kicker: 'N—05 · ACCURACY AND COST',
+  title: ['How well it detects, and what it ', { em: 'costs' }, ' to run.'],
+  accHead: 'Test macro-F1 · mean ± std over three seeds',
+  colAlpha: 'Data skew',
+  colFedAvg: 'FedAvg',
+  colFedAvgM: (d) => `FedAvgM β = ${d.prereg.momentum}`,
+  preregTag: 'preregistered · test scored once',
+  alphaLabel: { '0.1': 'α 0.1 · very uneven', '0.5': 'α 0.5 · uneven', '5.0': 'α 5.0 · similar' },
+  refs: (d) => `Without federation: centralized MLP ${f4(d.centralF1)} ± ${f4(d.centralF1Std)}, XGBoost ${f4(d.xgbF1)} ± ${f4(d.xgbF1Std)}.`,
+  prereg: (d) => `FedAvgM was picked on validation by a rule written down before any run, its checkpoints were sealed, and only then was the test set read, once (${d.prereg.date}). The result is reported as it came out. FedAvg is the original federated baseline: one test evaluation of each validation-selected checkpoint.`,
+  whyF1: (d) => `Why macro-F1 and not accuracy: Benign is ${pct1(d.benignShare)}% of all flows, so a detector that misses the rare attack families can still score a high accuracy. Macro-F1 counts each of the ${d.prereg.nFamilies} headline families equally.`,
+  costHead: 'Cost of running it · separate from both checks',
+  cards: [
+    { key: 'latency', src: 'latency', k: 'Per-flow latency, p50', v: (d) => `${d.eff.onnx} µs`, d: (d) => `ONNX Runtime fp32, against ${d.eff.torch} µs for PyTorch. CPU, batch 1, median of ${d.eff.sessions} timing sessions; identical predictions on every validation row.` },
+    { key: 'bytes', src: 'bytes', k: 'Traffic per round', v: (d) => `${int(d.eff.bytes)} B`, d: (d) => `${d.eff.silos} organizations, fp32, up + down (${int(d.eff.bytesEach)} each way).` },
+    { key: 'upload', src: 'compression', k: 'Smaller uploads', v: (d) => `−${d.eff.fp16Pct}% / −${d.eff.int8Pct}%`, d: (d) => `fp16 / int8 updates. Mean change in best-by-validation macro-F1 ${delta4(d.eff.fp16Delta)} / ${delta4(d.eff.int8Delta)}: no detectable effect at n = 3.` },
+    { key: 'int8', src: 'latency', k: 'int8 serving: dropped', v: (d) => delta4(d.eff.int8ServeDelta), d: () => 'Change in validation macro-F1 when the served model is quantized to int8. The loss fell mostly on small classes, so the dashboard serves ONNX fp32 instead.' },
+  ],
+};
+
+export const dashboard = {
+  kicker: 'N—06 · THE DASHBOARD',
+  title: ['Detection, reasons and trust on ', { em: 'one screen' }, '.'],
+  body: 'A FastAPI backend and a React dashboard that run locally. These are screenshots of the current version.',
+  shots: [
+    { src: 'live', w: 1440, h: 1049, alt: 'Live view of the dashboard: a stream of flows on the left, the selected WebAttack alert with its SHAP contributions in the middle, and the trust check per organization on the right.',
+      cap: 'Live: each flow as it arrives, the served model’s call and the SHAP reasons behind it, next to the trust check. The stream replays validation rows, not test rows.' },
+    { src: 'trust', w: 1440, h: 1390, alt: 'Investigate view of the trust check for one poisoned organization: flag rates with and without the attack, baseline cards, the agent’s verbatim rationale and the locked claim.',
+      cap: 'Trust panel: per organization, flag rates with and without attack, the baselines, the agent’s verbatim rationale and the locked claim.' },
+    { src: 'hotswap', w: 1440, h: 900, alt: 'Hot-swap dialog: the analyst confirms a flow’s family; the job is rejected because the retrained candidate did not clear the gate, and the served model is unchanged.',
+      cap: 'Hot-swap gate: an analyst’s label retrains a candidate from the base model in a separate process. It replaces the served model only if it clears the validation non-regression gate. Here it did not, so nothing changed.' },
+  ],
+};
+
 export const limits = {
-  kicker: 'N—05 · WHAT WE DIDN\'T CLAIM',
+  kicker: 'N—07 · HONESTY',
   title: ['Some of our first answers were ', { em: 'wrong' }, '. Here is what we kept.'],
-  items: [
-    'The drop below seed noise at α = 0.1 is directional, not significant; the intervals overlap.',
-    'Our first outlier flags were noise from a single random draw. Averaging three draws removed them.',
-    "Entropy didn't explain the effect. KL divergence did, and we say we tried entropy first.",
-    'Giving the agent memory of past rounds failed the test we set before running it.',
+  groups: [
+    {
+      h: 'How the test set was used',
+      items: [
+        { t: () => 'Every model and every round was selected on validation data. Each headline test number is one evaluation of a checkpoint chosen on validation.', s: 'audit' },
+        { t: () => 'Three early design choices were first written down with test-set numbers as their reason: 3 local epochs, FedProx μ = 0.0005 and the StandardScaler. Checked again on validation, the same three are selected.', s: 'audit' },
+        { t: () => 'Since 2026-10-12 the team rule is that no configuration other than the preregistered one is ever scored on the test set. FedAvgM above is that one.', s: 'prereg' },
+        { t: (d) => `The replay shows stored outputs for ${d.nAlerts} test rows, for display only; no metric comes from them.`, s: 'audit' },
+      ],
+    },
+    {
+      h: 'What did not work',
+      items: [
+        { t: () => 'The drop below seed noise at α = 0.1 is directional, not significant; the intervals overlap.', s: 'ci' },
+        { t: () => 'Our first outlier flags were noise from a single random draw. Averaging three draws removed them.' },
+        { t: () => "Entropy didn't explain the effect. KL divergence did, and we say we tried entropy first." },
+        { t: () => 'Giving the agent memory of past rounds failed the test we set before running it.', s: 'lockedClaim' },
+        { t: (d) => `A training-loss pre-screen in front of the agent, tuned on seed ${d.eff.prescreenSeed}, did not transfer: at seed 1337 it flagged poisoned organizations at a rate of ${f3(d.eff.prescreenReplay)}, against ${f3(d.eff.prescreenLogged)} for the agent alone.`, s: 'prescreen' },
+        { t: (d) => `int8 quantization of the served model moved validation macro-F1 by ${delta4(d.eff.int8ServeDelta)}, so it was dropped.`, s: 'latency' },
+      ],
+    },
+    {
+      h: 'How we checked ourselves',
+      items: [
+        { t: (d) => `Numbers: every number in the paper (${int(d.checks.paperNumbers[0])}) and in the report (${int(d.checks.reportNumbers[0])}) was traced to the file it came from; ${d.checks.paperNumbers[2] + d.checks.reportNumbers[2]} unmatched.`, s: 'checkNumbers' },
+        { t: (d) => `Citations: all ${d.checks.citations} references were looked up and confirmed, and each is cited only for what its own text says.`, s: 'checkCitations' },
+        { t: (d) => `Overlap: sentences sharing an 8-word run with cited abstracts or our own documents were listed; ${d.checks.paperOverlap[2] + d.checks.reportOverlap[2]} counted. The rest (${d.checks.paperOverlap[1]} in the paper, ${d.checks.reportOverlap[1]} in the report) are locked wording or result numbers.`, s: 'checkOverlap' },
+        { t: () => 'This page: every number links to the file it was read from, and a script checks that each link target is tracked in the repository.' },
+      ],
+    },
+  ],
+};
+
+export const team = {
+  kicker: 'N—08 · TEAM',
+  title: ['The people ', { em: 'behind it' }, '.'],
+  guideLabel: 'GUIDE',
+  guide: 'Dr. M. Gargi',
+  membersLabel: 'TEAM',
+  members: ['V Naga Adithya', 'T Shaun', 'P Sampath', 'D Tharun'],
+  uni: 'VIT-AP University',
+  linksLabel: 'READ MORE',
+  links: [
+    ['repo', 'Code on GitHub'],
+    ['paper', 'Paper (PDF)'],
+    ['report', 'Capstone report (PDF)'],
   ],
 };
 
 export const footer = {
-  team: 'TEAM',
-  members: [
-    ['V Naga Adithya', '23BCE9062'],
-    ['T Shaun', '23BCE9916'],
-    ['P Sampath', '23BCE8614'],
-    ['D Tharun', '23BCE8818'],
-  ],
   name: ['XFed-IDS-', { em: 'ByzAgent' }],
+  full: 'Explainable and Trust-Aware Federated Intrusion Detection',
   data: 'Data: Distrinet CICIDS2017 V4 — Liu et al., IEEE CNS 2022; Engelen et al., WTMC 2021. Not redistributed here.',
-  code: 'Code on GitHub ↗',
 };

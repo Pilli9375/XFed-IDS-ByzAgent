@@ -3,7 +3,7 @@
 // (loadLarge). Values are selected and aggregated (sums, counts, medians) for display,
 // never rounded or edited; rounding happens only in format.js at render time.
 
-import { headline, agreement, ci, story, baselines, byzMeta, replayMeta } from 'virtual:showcase-data';
+import { headline, prereg, efficiency, checks, agreement, ci, story, baselines, byzMeta, replayMeta } from 'virtual:showcase-data';
 import { SRC, pick, ghUrl, filePart } from './sources.js';
 
 const LISTS = {
@@ -14,6 +14,9 @@ const LISTS = {
   baselines: baselines.source,
   byz: byzMeta.source,
   replay: replayMeta.source,
+  prereg: prereg.source,
+  efficiency: efficiency.source,
+  checks: checks.source,
 };
 
 // GitHub URL for a displayed number, resolved against its JSON's own source list.
@@ -80,6 +83,42 @@ export const d = {
 
   // replay (N-04)
   nAlerts: replayMeta.n_alerts,
+
+  // accuracy and cost (N-05): FedAvgM is the one preregistered test evaluation
+  centralF1Std: headline.centralized_mlp_macro_f1_headline.std,
+  fedF1Std: Object.fromEntries(ALPHAS.map((a) => [a, headline.fedavg_macro_f1_headline_by_alpha[a].std])),
+  xgbF1: headline.xgboost_macro_f1_headline.mean,
+  xgbF1Std: headline.xgboost_macro_f1_headline.std,
+  benignShare: headline.dataset.family_counts_post_clean.Benign / headline.dataset.flows_after_cleaning,
+  prereg: {
+    momentum: prereg.server_momentum,
+    date: prereg.evaluated_at.slice(0, 10),
+    nFamilies: Number(prereg.metric.match(/over (\d+) headline families/)[1]),
+    byAlpha: Object.fromEntries(ALPHAS.map((a) => [a, prereg.per_alpha[a]])),
+  },
+  eff: {
+    onnx: efficiency.latency_p50_us.ort_fp32.median_of_sessions,
+    torch: efficiency.latency_p50_us.torch_eager.median_of_sessions,
+    sessions: efficiency.n_sessions,
+    bytes: efficiency.bytes_per_round,
+    bytesEach: efficiency.bytes_per_round_each_way,
+    silos: efficiency.n_silos,
+    fp16Pct: efficiency.compression.fp16.bytes_up_saved_pct.toFixed(1),
+    int8Pct: efficiency.compression.int8.bytes_up_saved_pct.toFixed(1),
+    fp16Delta: efficiency.compression.fp16.best_by_val_delta_mean,
+    int8Delta: efficiency.compression.int8.best_by_val_delta_mean,
+    int8ServeDelta: efficiency.int8.delta_vs_eager,
+    prescreenSeed: efficiency.prescreen.selected_on_seed,
+    prescreenReplay: efficiency.prescreen.s1337_poisoned_flag_rate_replay,
+    prescreenLogged: efficiency.prescreen.s1337_poisoned_flag_rate_logged,
+  },
+  checks: {
+    paperNumbers: checks.checks.paper_numbers.values,
+    reportNumbers: checks.checks.report_numbers.values,
+    paperOverlap: checks.checks.paper_overlap.values,
+    reportOverlap: checks.checks.report_overlap.values,
+    citations: checks.checks.citations.values[0],
+  },
 
   story: {
     seed: story.seed,

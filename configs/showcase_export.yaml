@@ -127,3 +127,22 @@ kl_partial:
     - ["0.5", kl_from_global, kendall_weighted_tau]
     - ["0.5", entropy, jaccard_at_10]
     - ["0.5", entropy, kendall_weighted_tau]
+
+# Final-site additions (branch site-final, 2026-11-27). Copied, never edited.
+accuracy_prereg:
+  result: results/federated_methods/test_once/result.json
+  prereg: docs/preregistration_accuracy.md
+  audit: docs/test_set_exposure_audit.md
+efficiency:
+  inference: results/efficiency/inference_speed_summary.json
+  communication: results/efficiency/communication.json
+  compression: results/efficiency/update_compression.json
+  prescreen: results/efficiency/agent_prescreen_replay.json
+  doc: docs/efficiency_results.md
+# Summary lines of the paper/report checks, read by regex (exactly one match each).
+checks:
+  paper_numbers:   {path: paper/number_check.md,        pattern: 'Total numbers: (\d+)\. Matched: (\d+)\. Unmatched or unsourced: (\d+)\.'}
+  report_numbers:  {path: docs/report/number_check.md,  pattern: 'Total numbers: (\d+)\. Matched: (\d+)\. Unmatched or unsourced: (\d+)\.'}
+  paper_overlap:   {path: paper/overlap_check.md,       pattern: 'Sentences sharing an 8-word run: (\d+) total; (\d+) exempt[^;]*; (\d+) counted'}
+  report_overlap:  {path: docs/report/overlap_check.md, pattern: 'Sentences sharing an 8-word run: (\d+) total; (\d+) exempt[^;]*; (\d+) counted'}
+  citations:       {path: paper/citation_check.md,      pattern: 'All (\d+) entries are cited in the paper'}

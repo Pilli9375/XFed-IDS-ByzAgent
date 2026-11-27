@@ -592,10 +592,64 @@ def export_kl_partial(cfg, out_dir):
     return write_json(out_dir, "kl_partial.json", ["tools/plot_entropy_kl_partial_correlation.py::partial_corr", kc["path"], cfg["paths"]["contribution_a"]], body)
 
 
+
+# ---------------------------------------------------------------- final-site additions (copied, never edited)
+def export_accuracy_prereg(cfg, out_dir):
+    """FedAvgM beta=0.9: the one preregistered test evaluation (docs/preregistration_accuracy.md)."""
+    c = cfg["accuracy_prereg"]
+    r = load_json(c["result"])
+    body = {
+        "method": r["method"], "server_momentum": r["method_yaml"]["server_params"]["server_momentum"],
+        "evaluated_at": r["evaluated_at"], "prereg_commit": r["prereg_commit"], "metric": r["metric"], "std": r["std"],
+        "note": r["note"],
+        "per_alpha": {a: {"n": v["n"], "mean": v["macro_f1_headline_mean"], "std": v["macro_f1_headline_std"]}
+                      for a, v in r["per_alpha"].items()},
+    }
+    return write_json(out_dir, "accuracy_prereg.json", [c["result"], c["prereg"], c["audit"]], body)
+
+
+def export_efficiency(cfg, out_dir):
+    c = cfg["efficiency"]
+    inf, com, cmp_, pre = (load_json(c[k]) for k in ("inference", "communication", "compression", "prescreen"))
+    v = inf["variants"]
+    lat = lambda k: {kk: v[k]["p50_us"][kk] for kk in ("median_of_sessions", "min", "max")}
+    s1337 = pre["results_at_t_selected"]["s1337_f3_sudden"]
+    body = {
+        "latency_p50_us": {"torch_eager": lat("torch_eager"), "ort_fp32": lat("ort_fp32")},
+        "n_sessions": inf["n_sessions"],
+        "ort_fp32_prediction_agreement": v["ort_fp32"]["prediction_agreement_with_eager"],
+        "int8": {"val_macro_f1": v["ort_int8_dynamic"]["val_macro_f1_headline"], "delta_vs_eager": v["ort_int8_dynamic"]["delta_vs_eager"]},
+        "bytes_per_round": com["analytic"]["per_round_bytes"],
+        "bytes_per_round_each_way": com["analytic"]["per_round_bytes_up"],
+        "n_silos": com["analytic"]["n_silos"],
+        "compression": {k: {"bytes_up_saved_pct": cmp_["schemes"][k]["bytes_up_saved_pct"],
+                            "best_by_val_delta_mean": cmp_["schemes"][k]["delta_vs_uncompressed_over_seeds"]["best_by_val"]["mean"]}
+                        for k in ("fp16", "int8")},
+        "prescreen": {"t": pre["t_selected"], "selected_on_seed": pre["selection_rule"]["seed"],
+                      "s1337_poisoned_flag_rate_replay": s1337["flag_rate_poisoned_replay"],
+                      "s1337_poisoned_flag_rate_logged": s1337["flag_rate_poisoned_logged"]},
+    }
+    return write_json(out_dir, "efficiency.json", [c["inference"], c["communication"], c["compression"], c["prescreen"], c["doc"]], body)
+
+
+def export_checks(cfg, out_dir):
+    import re
+    out, src = {}, []
+    for name, spec in cfg["checks"].items():
+        text = (ROOT / spec["path"]).read_text(encoding="utf-8")
+        hits = re.findall(spec["pattern"], text)
+        assert len(hits) == 1, f"{spec['path']}: expected exactly one match for {spec['pattern']!r}, got {len(hits)}"
+        h = hits[0] if isinstance(hits[0], tuple) else (hits[0],)
+        out[name] = {"values": [int(x) for x in h], "quoted": re.search(spec["pattern"], text).group(0), "source": spec["path"]}
+        src.append(spec["path"])
+    return write_json(out_dir, "checks.json", src, {"checks": out})
+
+
 EXPORTERS = {
     "headline": export_headline, "agreement_by_alpha": export_agreement_by_alpha, "agreement_by_round": export_agreement_by_round,
     "parity": export_parity, "fedprox": export_fedprox, "byzagent": export_byzagent, "baselines": export_baselines,
     "replay": export_replay, "ci": export_ci, "kl_partial": export_kl_partial, "story": export_story,
+    "accuracy_prereg": export_accuracy_prereg, "efficiency": export_efficiency, "checks": export_checks,
 }
 
 
