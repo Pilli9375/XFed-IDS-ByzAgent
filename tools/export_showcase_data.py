@@ -168,7 +168,7 @@ def export_headline(cfg, out_dir):
         "served_demo_model": {k: demo[k] for k in ("tag", "alpha", "seed", "best_round", "best_val_macro_f1_headline", "test_macro_f1_headline")},
         "notes": [
             "Agreement medians: median over family_eligible==True rows of agreement_metrics.csv, grouped by alpha.",
-            "Centralized/XGBoost/FedAvg macro-F1 are the 7-class headline macro-F1 on the test set (evaluated once), best-by-validation round for FedAvg; mean/std across the 3 seeds.",
+            "Centralized/XGBoost/FedAvg macro-F1 are the 7-class headline macro-F1 on the test set (one evaluation of each run's validation-selected checkpoint), best-by-validation round for FedAvg; mean/std across the 3 seeds.",
             # Locked wording (PROJECT_INSTRUCTIONS.md, Test-set use); replaced the old "evaluated exactly once" note 2026-11-27.
             "Headline test metrics come from one evaluation of each run's validation-selected checkpoint. Other documented test-set reads are listed in docs/test_set_exposure_audit.md.",
         ],
